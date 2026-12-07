@@ -372,7 +372,7 @@ let _tourSpin=0;function tourSpin(on){clearInterval(_tourSpin);if(on)_tourSpin=s
 function tourFlash(x,z,y){for(let i=0;i<4;i++)jSpark({x,z,p:{top:y||10}});}
 function startTour(ex,from,dest,isNew){JTOUR={ex,from,dest,ph:1,t0:Date.now(),sw:1};wSwitch(from);if(J)closeJardin();openJardin(false);JTOUR.sw=0;tourSpin(true);const st=()=>document.getElementById('jdst');const say=h=>{const e=st();if(!e)return;e.style.display='block';e.style.whiteSpace='normal';e.style.textAlign='center';e.style.width='86%';e.innerHTML=h};const T0=performance.now;
 // 1. tout le monde en cercle
-setTimeout(()=>{if(!J||!JTOUR)return;say('Le '+wName(from)+' est plein… tout le monde se rassemble !');const M=J.A.filter(a=>a.md!=3);const n=M.length;const r=Math.max(14,Math.min(J.R-6,n*5.2/(2*Math.PI)));JTOUR.face={x:0,z:0};M.forEach((a,i)=>{const t=i/n*Math.PI*2;a.tg=a.tourTg={x:Math.cos(t)*r,z:Math.sin(t)*r,t0:performance.now(),tour:1,fast:1};a.wait=99});JTOUR.r=r},700);
+setTimeout(()=>{if(!J||!JTOUR)return;say('Le '+wName(from)+' est plein… tout le monde se rassemble !');const M=J.A.filter(a=>a.md!=3);const n=M.length;const r=Math.max(14,J.R-8);JTOUR.face={x:0,z:0};M.forEach((a,i)=>{const t=i/n*Math.PI*2;a.tg=a.tourTg={x:Math.cos(t)*r,z:Math.sin(t)*r,t0:performance.now(),tour:1,fast:1};a.wait=99});JTOUR.r=r},700);
 // 2. désignation
 ex.forEach((k,i)=>setTimeout(()=>{if(!J||!JTOUR)return;tourMark([k],true);say(''+ex.slice(0,i+1).map(nameOf).join(', ')+(i+1<ex.length?'…':' sont désignés explorateurs !'))},7500+i*700));
 const t3=7500+ex.length*700+800;
