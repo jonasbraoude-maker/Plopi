@@ -271,7 +271,7 @@ body.fs #fsx{display:block}
 // ================= données =================
 const EYE=0x1E2233,HL=0xFFFFFF,HL2=0x7F87AD,WHITE=0xF5F5F5,LIMB=0xDCDCDC,Y=0xFFD95A,G1=0xF0B429,G2=0xD8961B,RUBY=0xFF4D6D,ERM=0xFAFAFA,SPK=0x1E1E1E;
 const COLORS=[0x8F9BEF,0xF9C6D3,0xBFE6FB,0xDCEBFA,0xFFB37A,0xF6C445,0x9EE6C4,0xD3A6F5,0xFFCBA4,0xF2EC86,0xFF9A8A,0xFFD24A,0xB7E4A0,0x7EE0D6,0xFF9EB5,0x8CCBFF,0xE7B07A,0xE07A5F,0x5C6BC0];
-const NH=14,NBo=13,NI=15,NE=7;
+const NH=14,NBo=13,NI=19,NE=7;const SIGN=[1,2,3,4,0,5,7,6,15,16,17,18,8,9,13,10,14,11,12];
 const JMAX=88,WCAP=70;const wCapOf=w=>{if(!w)return WCAP;let h=(Math.imul((()=>{try{return pidSeed()}catch(e){return 1}})()^0x9e37,1)+Math.imul(w+1,2654435761))>>>0;const r=()=>{h=(h+0x6D2B79F5)>>>0;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};return 25+Math.round((r()+r())/2*20)};const ORIG=()=>[...BASES,...NATIVES];
 function wAssign(){S.order.forEach((k,i)=>{const f=S.found[k];if(f&&f.w==null)f.w=Math.floor(i/WCAP)})}
 const wOf=k=>{const f=S.found[k];if(!f)return 0;if(f.w==null)wAssign();return f.w||0};
@@ -419,7 +419,7 @@ function wSwitch(nw){const old=curW();if(nw===old&&S.jw===nw)return;const now=Da
 function wPauseInit(){S.wPause=S.wPause||{};const c=curW(),n=nWorlds(),now=Date.now();for(let w=0;w<n;w++){if(w!==c&&S.wPause[w]==null)S.wPause[w]=now}}
 const curW=()=>{const n=nWorlds();let w=S.jw==null?n-1:S.jw;return Math.max(0,Math.min(n-1,w))};
 
-const MUT={h:[5,6],b:[4,5],i:[6,7],e:[3],c:[6,7,8,9,10]};
+const MUT={h:[5,6],b:[4,5],i:[],e:[3],c:[6,7,8,9,10]};
 const BASES=[
 {n:'Pétalou',num:1,g:{h:2,b:0,i:2,e:0,c:1},r:1},
 {n:'Ploufi',num:6,g:{h:0,b:1,i:3,e:0,c:2},r:1},
@@ -441,17 +441,17 @@ const SECRETS=[
 const SPECIAL=[...BASES,...NATIVES,...SECRETS];
 const TST=(()=>{const q=new URLSearchParams(location.search);return q.has('test')&&q.get('test')!=='0'})();
 const STAGES=['Bébé','Grand','Majestueux'],LV=[10,20],HATCH=5,MOOD=TST?[5*60e3,10*60e3,15*60e3]:[24*3600e3,36*3600e3,48*3600e3],DECAY=TST?60e3:2*3600e3;
-const code=g=>g.h+NH*(g.b+NBo*(g.i+NI*(g.e+NE*g.c)));
+const code=g=>{g.i=SIGN[g.c]??0;return g.h+NH*(g.b+NBo*(g.i+NI*(g.e+NE*g.c)))};
 const decode=k=>{const g={};g.h=k%NH;k=Math.floor(k/NH);g.b=k%NBo;k=Math.floor(k/NBo);g.i=k%NI;k=Math.floor(k/NI);g.e=k%NE;g.c=Math.floor(k/NE);return g};
 const special=k=>SPECIAL.find(s=>code(s.g)===k);
-const PRE=['Plo','Lu','Pé','Fla','Roy','Zi','Nua','Cham','Boué','Héli','Mèch','Lan','Ceri','Donu'],CB=['m','n','d','ch','z','p','v','b','f','g','s','t','gl'],VI=['i','ou','a','o','u','é','ai','eu','ia','oi','in','on','an','eau','ui'],CE=['l','b','k','r','v','g','m'],VC2=['a','i','o','ou','é','u','an','on','in','ia','y','or','elle','ette','ine','al','iz','um','ée'];
+const PRE=['Plo','Lu','Pé','Fla','Roy','Zi','Nua','Cham','Boué','Héli','Mèch','Lan','Ceri','Donu'],CB=['m','n','d','ch','z','p','v','b','f','g','s','t','gl'],VI=['i','ou','a','o','u','é','ai','eu','ia','oi','in','on','an','eau','ui','è','ê','io','aé'],CE=['l','b','k','r','v','g','m'],VC2=['a','i','o','ou','é','u','an','on','in','ia','y','or','elle','ette','ine','al','iz','um','ée'];
 function nameOf(k){const s=special(k);if(s)return s.n;const g=decode(k);let n=PRE[g.h]+CB[g.b]+VI[g.i]+CE[g.e]+VC2[g.c];if(SPECIAL.some(x=>x.n===n))n+='-bis';return n}
 const fmt=n=>n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 function numOf(k){const s=special(k);if(s)return '#'+String(s.num).padStart(3,'0');return '#'+fmt(k+101)}
 const isMut=g=>MUT.h.includes(g.h)||MUT.b.includes(g.b)||MUT.i.includes(g.i)||MUT.e.includes(g.e)||MUT.c.includes(g.c);
 const mutN=g=>['h','b','i','e','c'].filter(sl=>MUT[sl].includes(g[sl])).length;const isSecretK=k=>SECRETS.some(x=>code(x.g)===k);
-function rarityOf(k){const s=special(k);if(s)return s.r;const g=decode(k);const n=mutN(g);return n>=3?4:n+1}
-const rTxt=k=>isSecretK(k)?'<span class="st3">🗝</span> Secret':STARS(rarityOf(k))+' '+RNAME[rarityOf(k)];
+function rarityOf(k){const s=special(k);if(s)return s.r;const g=decode(k);const n=['h','b','c'].filter(q=>MUT[q].includes(g[q])).length;return n+1}
+const isShiny=k=>decode(k).e==3;const rTxt=k=>isSecretK(k)?'<span class="st3">🗝</span> Secret':STARS(rarityOf(k))+' '+RNAME[rarityOf(k)]+(isShiny(k)?' · <span style="color:#ffe27a">✦ Brillant</span>':'');
 const RTRAITS=[...['h','b','i','e','c'].flatMap(sl=>MUT[sl].map(v=>({s:sl,v})))];
 const rareOf=k=>{const g=decode(k);return ['h','b','i','e','c'].filter(sl=>MUT[sl].includes(g[sl])||(sl=='c'&&g.c==11)).map(sl=>geneNm(sl,g[sl]))};
 function traitFound(t){return S.order.filter(k=>S.found[k].h&&decode(k)[t.s]===t.v).sort((a,b)=>S.found[a].rank-S.found[b].rank)[0]}
@@ -486,7 +486,7 @@ a=>{for(let x=-1;x<=0;x++)for(let z=-1;z<=0;z++)for(let y=8;y<=11;y++)a(x,y,z,0x
 a=>{a(0,8,0,0x6B5B4B);a(0,9,0,0x6B5B4B);for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){a(x,10,z,G2);a(x,12,z,G2);a(x,11,z,Math.abs(x)==1&&Math.abs(z)==1?G2:0xFFE58A,0xFFFFFF)}a(0,13,0,G2)},
 a=>{for(let x=-2;x<=2;x++)for(let y=8;y<=11;y++)for(let z=-2;z<=2;z++)if(x*x+(y-9.3)**2+z*z<=2.7)a(x,y,z,(x==-1&&y==10&&z==1)?0xFFFFFF:0xD7263D);a(0,11,0,0x4E9E54);a(0,12,0,0x4E9E54);a(1,13,0,0x4E9E54);a(2,13,0,0x7FD07F);a(2,14,0,0x7FD07F)},
 a=>{const SP=[0xFFFFFF,0x7EC8FF,0xFFE066,0x9EE6C4];for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){const d=Math.hypot(x,z);if(d<=3.9&&d>=1.4)a(x,8,z,0xE0A96D);if(d<=3.6&&d>=1.6){const sp=((x*5+z*3)%5+5)%5==0;a(x,9,z,sp?SP[((x+z)%4+4)%4]:0xFF8FB8,sp?0xFFFFFF:0xE0E0E0)}}}];
-const IC={1:[[0,6,Y,0x2E2E2E],[1,6,Y,0x2E2E2E],[-1,5,Y,0x2E2E2E],[0,4,Y,0x2E2E2E],[1,4,Y,0x2E2E2E]],
+const IC={15:[[0,6,0x4E9E54],[-1,5,0xE8743F],[0,5,0xFF9466],[1,5,0xE8743F],[-1,4,0xD9622E],[0,4,0xE8743F],[1,4,0xD9622E]],16:[[-1,6,0xC9A400],[0,6,0xC9A400],[1,6,0xC9A400],[-1,5,0xC9A400],[0,5,0xFFFFFF,0xFFFFFF],[1,5,0xC9A400],[-1,4,0xC9A400],[0,4,0xC9A400],[1,4,0xC9A400]],17:[[-1,6,0xB8322A],[1,6,0xB8322A],[-1,5,0xB8322A],[0,5,0xB8322A],[1,5,0xB8322A],[0,4,0xB8322A]],18:[[-1,6,0x9A6B00],[0,6,0xFFF4C2],[1,6,0x9A6B00],[-1,5,0x9A6B00],[0,5,0x9A6B00],[1,5,0x9A6B00]],1:[[0,6,Y,0x2E2E2E],[1,6,Y,0x2E2E2E],[-1,5,Y,0x2E2E2E],[0,4,Y,0x2E2E2E],[1,4,Y,0x2E2E2E]],
 2:[[0,6,0xF07FA6],[-1,5,0xF07FA6],[0,5,0xFFD95A],[1,5,0xF07FA6],[0,4,0xF07FA6]],
 3:[[0,6,0x3FA9E8],[-1,5,0x3FA9E8],[0,5,0x3FA9E8],[1,5,0x3FA9E8],[-1,4,0x3FA9E8],[0,4,0x3FA9E8],[1,4,0x3FA9E8]],
 4:[[-1,5,0xFFFFFF,0xFFFFFF],[0,5,0xFFFFFF,0xFFFFFF],[-2,4,0xFFFFFF,0xFFFFFF],[-1,4,0xFFFFFF,0xFFFFFF],[0,4,0xFFFFFF,0xFFFFFF],[1,4,0xFFFFFF,0xFFFFFF]],
@@ -669,7 +669,7 @@ const m=new THREE.InstancedMesh(GEO,new THREE.MeshLambertMaterial(),cells.length
 function wViewer(w,t){if(w==null){w=0;t=0}if(!window.WV_DEF){window.WV_DEF={};const own=new Set();for(let i=12;i<32;i++){const d=wDraw(9001+i*7919,own);own.add(d.key);WV_DEF[i]=d;delete WTH[i]}}const k=S.order.find(x=>S.found[x].h);if(k&&nWorlds()<32){S.found[k].w=31}window.JT_OVR=t;S.jtw=S.jtw||{};S.jtw[w]=6;S.sel=null;if(J)closeJardin();wSwitch(w);S.jtw[w]=6;openJardin(false);let el=document.getElementById('wview');if(!el){el=document.createElement('div');el.id='wview';el.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 64px);transform:translateX(-50%);z-index:80;display:flex;gap:6px;align-items:center;background:rgba(10,12,40,.9);color:#fff;border-radius:99px;padding:6px 8px;font:700 13px Baloo2,sans-serif;white-space:nowrap';document.body.appendChild(el)}const B=(id,t)=>'<button id="'+id+'" style="border:0;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font:inherit;padding:5px 10px">'+t+'</button>';el.innerHTML=B('wvw0','◀')+'<span style="min-width:120px;text-align:center;white-space:normal;max-width:170px;font-size:11px;line-height:1.2">'+(w+1)+'. '+wName(w).replace('Monde ','')+(wVar(w)?'<br><b style="color:'+['#cfd3ee','#7fd8ff','#ff8fd0','#ffd95a'][wRar(wVar(w))]+'">'+'★'.repeat(wRar(wVar(w))+1)+' '+WRN[wRar(wVar(w))]+'</b>':'')+'</span>'+B('wvw1','▶')+B('wvt0','−')+'<span>Niv. '+(t+1)+'</span>'+B('wvt1','+')+B('wvx','✕');const go=(a,b)=>{a=(a+32)%32;b=Math.max(0,Math.min(6,b));wViewer(a,b)};el.querySelector('#wvw0').onclick=()=>go(w-1,t);el.querySelector('#wvw1').onclick=()=>go(w+1,t);el.querySelector('#wvt0').onclick=()=>go(w,t-1);el.querySelector('#wvt1').onclick=()=>go(w,t+1);el.querySelector('#wvx').onclick=()=>{window.JT_OVR=null;el.remove();if(J)closeJardin()}}
 function wIsle(w){const sv=WTH[w];delete WTH[w];wThumb._grp=1;const g=wThumb(w);if(sv)WTH[w]=sv;return g}
 // ================= état =================
-const CATQ=new URLSearchParams(location.search);const CAT=CATQ.has('catalogue');const SKEY=CAT?'plopi-cat-v1':'plopi-hyb-v3';if(CAT){try{localStorage.removeItem(SKEY)}catch(e){}}
+const CATQ=new URLSearchParams(location.search);const CAT=CATQ.has('catalogue');const SKEY=CAT?'plopi-cat-v1':'plopi-hyb-v4';if(CAT){try{localStorage.removeItem(SKEY)}catch(e){}}
 let S={found:{},order:[],secrets:{},sel:null,tuto:0,style:'col'};
 try{const raw=localStorage.getItem(SKEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 if(S.order.length&&!S.ver){const od=k=>{const g={};g.h=k%7;k=Math.floor(k/7);g.b=k%6;k=Math.floor(k/6);g.i=k%8;k=Math.floor(k/8);g.e=k%4;g.c=Math.floor(k/4);return g};const mk=k=>code(od(+k));const mp=o=>{const r={};for(const key in o)r[key.split('-').map(mk).sort().join('-')]=o[key];return r};
@@ -1031,8 +1031,8 @@ let VSC=null;function visShare(){if(VSC&&performance.now()-VSC.t<3000&&VSC.n===S
 function breed(a,b){const ga=decode(a),gb=decode(b);const na=special(a),nb=special(b);
 if(na&&nb){const sc=SECRETS.find(s=>(s.a==na.n&&s.b==nb.n)||(s.a==nb.n&&s.b==na.n));const first=!((S.pairs||{})[[a,b].sort().join('-')]);if(sc&&!S.found[code(sc.g)])return{k:code(sc.g),secret:sc}}
 const MP=mutT(a,b);if(crushPair(a,b)){MP.m=Math.min(0.6,MP.m*2);MP.g=MP.g*2}const VC=(()=>{const vs=visShare();return vs<0.4?1:Math.max(0.15,1-(vs-0.4)*6)})();const TFD=new Set();if(VC<1)S.order.forEach(x=>{const gx=decode(x);['h','b','i','e','c'].forEach(q=>{if(MUT[q].includes(gx[q]))TFD.add(q+gx[q])})});const HS=[hidOf(a),hidOf(b)].filter(Boolean),RHS=HS.filter(isRareT);let exp=null;const PCT=balTargets().T;const one=()=>{let g;exp=null;for(let t=0;t<10;t++){g={};for(const s of['h','b','i','e','c']){const ra=MUT[s].includes(ga[s]),rb=MUT[s].includes(gb[s]),Hs=RHS.filter(h=>h.s===s),vc=(ra?1:0)+(rb?1:0),pr=INH(vc,Hs.length,VC);let v;if(pr>0&&Math.random()<pr){const C=[];if(ra)C.push(ga[s]);if(rb)C.push(gb[s]);if(!C.length){const hh=Hs[Math.floor(Math.random()*Hs.length)];v=hh.v;exp=hh}else v=C[Math.floor(Math.random()*C.length)]}else{const C=[];if(!ra)C.push(ga[s]);if(!rb)C.push(gb[s]);if(!C.length)v=Math.random()<0.5?ga[s]:gb[s];else if(C.length==2&&C[0]!==C[1]){const pa=PCT.has(s+':'+C[0]),pb=PCT.has(s+':'+C[1]);v=pa!==pb?(Math.random()<0.75?(pa?C[0]:C[1]):(pa?C[1]:C[0])):C[Math.floor(Math.random()*2)]}else v=C[0]}g[s]=v}if(mutN(ga)&&mutN(gb)&&Math.random()<VC){const RS=['h','b','i','e','c'].filter(q=>MUT[q].includes(ga[q])||MUT[q].includes(gb[q]));if(!RS.some(q=>MUT[q].includes(g[q]))){const q=RS[Math.floor(Math.random()*RS.length)];g[q]=MUT[q].includes(ga[q])&&(!MUT[q].includes(gb[q])||Math.random()<.5)?ga[q]:gb[q]}}const k=code(g);if(k!==a&&k!==b&&!special(k))break}
-{const forced=code(g)===a||code(g)===b;if(Math.random()<MP.m||forced){const slots=['h','b','i','e','c'];let s=slots[Math.floor(Math.random()*5)];let v=MUT[s][Math.floor(Math.random()*MUT[s].length)];if(forced||VC>=1||!TFD.has(s+v)||Math.random()<VC)g[s]=v}}
-if(Math.random()<1/300){const sl=['h','b','i','e','c'].sort(()=>Math.random()-.5).slice(0,2);sl.forEach(q=>g[q]=MUT[q][Math.floor(Math.random()*MUT[q].length)])}let k=code(g);if(special(k)){g.c=6+Math.floor(Math.random()*5);k=code(g)}return k};
+{const forced=code(g)===a||code(g)===b;if(Math.random()<MP.m||forced){const slots=['h','b','e','c'];let s=slots[Math.floor(Math.random()*4)];let v=MUT[s][Math.floor(Math.random()*MUT[s].length)];if(forced||VC>=1||!TFD.has(s+v)||Math.random()<VC)g[s]=v}}
+if(Math.random()<1/300){const sl=['h','b','e','c'].sort(()=>Math.random()-.5).slice(0,2);sl.forEach(q=>g[q]=MUT[q][Math.floor(Math.random()*MUT[q].length)])}let k=code(g);if(special(k)){g.c=6+Math.floor(Math.random()*5);k=code(g)}return k};
 let k=one();for(let t=0;t<30&&S.found[k];t++)k=one();if(exp&&decode(k)[exp.s]!==exp.v)exp=null;let adapt=null;try{const w=wOf(b);if(w>0){const G=wGenes(w),P={};GSL.forEach(q=>P[q]=new Set());S.order.forEach(x=>{const f=S.found[x];if(f.h&&!f.egg){const g=decode(x);GSL.forEach(q=>P[q].add(g[q]))}});const M=[];GSL.forEach(q=>P[q].forEach(v=>{if(!G[q].has(v)&&!MUT[q].includes(v))M.push([q,v])}));if(M.length&&Math.random()<Math.min(0.3,M.length*0.015)){for(let t=0;t<12;t++){const [q,v]=M[Math.floor(Math.random()*M.length)];const g=decode(k);g[q]=v;const kk=code(g);if(!S.found[kk]&&!special(kk)&&kk!==a&&kk!==b){k=kk;adapt={s:q,v};break}}}}}catch(e){}return{k,exp,adapt}}
 const FIRE=g=>g.h==3||g.b==3,WATER=g=>g.b==1;
 function ancOf(k,memo){memo=memo||{};if(memo[k])return memo[k];const out=new Set();memo[k]=out;const f=S.found[k];if(f&&f.p)f.p.forEach(q=>{if(q==null||q===k)return;out.add(q);ancOf(q,memo).forEach(x=>{if(x!==k)out.add(x)})});return out}
@@ -1298,7 +1298,7 @@ document.querySelectorAll('#dexov .vtog button,#jardin .vtog button').forEach(b=
 document.getElementById('jtipok').onclick=e=>{e.stopPropagation();window._jTipOff=true;document.getElementById('jtip').style.display='none'};document.getElementById('jsign').onclick=e=>{e.stopPropagation();openMissions()};
 fuseb.onclick=()=>{if(dPick.length!=2)return;const[a,b]=dPick;closeDex();tryMerge(a,b)};
 // ================= fiche & arbre =================
-const HN=['Aucun','Bonnet de nuit','Pousse','Flamme','Couronne','Antenne étoile','Nuage'],BN=['Lisse','Rempli d\'eau','Masque de nuit','Braises','Rayures','Pois'],INm=['Aucune','Croissant','Fleur','Goutte','Petit nuage','Cœur','Étoile','Flammèche','Feuille','Bullettes','Éclair','Étincelle','Étoile filante','Guimauve','Vermicelles'],ENm=['Normaux','Endormis','Boudeurs','Étoilés'],CNm=['Lavande','Rose','Bleu','Bleu pâle','Orange','Or','Menthe','Lilas','Pêche','Citron','Corail','Doré légendaire'];
+const HN=['Aucun','Bonnet de nuit','Pousse','Flamme','Couronne','Antenne étoile','Nuage'],BN=['Lisse','Rempli d\'eau','Masque de nuit','Braises','Rayures','Pois'],INm=['Aucune','Croissant','Fleur','Goutte','Petit nuage','Cœur','Étoile','Flammèche','Feuille','Bullettes','Éclair','Étincelle','Étoile filante','Guimauve','Vermicelles','Noyau','Rondelle','Corail','Couronne'],ENm=['Normaux','Endormis','Boudeurs','Étoilés'],CNm=['Lavande','Rose','Bleu','Bleu pâle','Orange','Or','Menthe','Lilas','Pêche','Citron','Corail','Doré légendaire'];
 const ficheEl=document.getElementById('fiche'),fbody=document.getElementById('fbody');let fStack=[];
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 function tnode(k,size,me){const f=S.found[k],sh=f&&f.h;const bd=sh?(isMut(decode(k))&&f.p?'✨':''):'';return '<div class="tnode'+(me?' me':'')+'" data-k="'+k+'" style="position:relative">'+(bd?'<span class="tbd">'+bd+'</span>':'')+'<img src="'+thumbFor(k)+'" style="width:'+size+'px;height:'+size+'px"><div class="tl" style="max-width:'+(size+14)+'px">'+dname(k)+'</div>'+(size>=44?'<div class="ts">'+dnum(k)+'</div>':'')+'</div>'}
