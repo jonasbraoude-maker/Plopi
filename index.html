@@ -1752,6 +1752,8 @@ let el=document.getElementById('upov');if(!el){el=document.createElement('div');
 let h='<div class="upb"><div class="uph"><img src="'+thumbFor(k)+'"><div><b>⚡ '+nameOf(k)+' a un coup de foudre !</b><div class="sub">Pour qui ? Ensuite, vise juste pour obtenir un œuf 🥚</div></div></div>';if(bud!=null)h+=card(bud,1);(P.c||[]).forEach(o=>h+=card(o,0));if(bud==null&&!(P.c||[]).length)h+='<div class="sub">Personne de disponible pour l\'instant…</div>';h+='<div class="sub" style="font-size:11px;opacity:.6;margin-top:6px">Plus c\'est difficile, plus les chances de mutation sont fortes. Le très difficile se prépare avec un copain 🤝.</div><button class="upx">Pas maintenant</button></div>';el.innerHTML=h;el.classList.add('on');upPill();
 el.querySelectorAll('.upc').forEach(b=>b.onclick=()=>{if(b.classList.contains('off'))return;const o=+b.dataset.o;el.classList.remove('on');S.uPend=null;if(budOf(k)===o){delete S.bud[k];delete S.bud[o]}save();upPill();if(J&&!J.mini){closeJardin();setHalf()}try{closeDex();closeFiche()}catch(e){}tryMerge(k,o,{go:1})});el.querySelector('.upx').onclick=()=>{el.classList.remove('on');upPill()};el.onclick=e=>{if(e.target===el){el.classList.remove('on');upPill()}}}
 setInterval(()=>{try{uCheck()}catch(e){console.warn(e)}},2500);setInterval(()=>{try{upPill()}catch(e){}},700);setTimeout(syncBudUI,500);
+
+if(!CAT&&S.dexV==null){S.dexV='jardin';try{save();if(mode=='view')setHalf()}catch(e){}}
 </script>
 </body>
 </html>
