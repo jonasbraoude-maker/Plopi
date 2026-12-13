@@ -477,7 +477,9 @@ const code=g=>{if(g.c===6)g.c=8;else if(g.c===7)g.c=10;g.i=SIGN[g.c]??0;return g
 const decode=k=>{const g={};g.h=k%NH;k=Math.floor(k/NH);g.b=k%NBo;k=Math.floor(k/NBo);g.i=k%NI;k=Math.floor(k/NI);g.e=k%NE;g.c=Math.floor(k/NE);return g};
 const special=k=>SPECIAL.find(s=>code(s.g)===k);
 const PRE=['Plo','Lu','Pé','Fla','Roy','Zi','Nua','Cham','Boué','Héli','Mèch','Lan','Ceri','Donu'],CB=['m','n','d','ch','z','p','v','b','f','g','s','t','gl'],VI=['i','ou','a','o','u','é','ai','eu','ia','oi','in','on','an','eau','ui','è','ê','io','aé'],CE=['l','b','k','r','v','g','m'],VC2=['a','i','o','ou','é','u','an','on','in','ia','y','or','elle','ette','ine','al','iz','um','ée'];
-function nameOf(k){const s=special(k);if(s)return s.n;const g=decode(k);let n=PRE[g.h]+CB[g.b]+VI[g.i]+CE[g.e]+VC2[g.c];if(SPECIAL.some(x=>x.n===n))n+='-bis';return n}
+const NMFIX=[[/^péd/,'pém'],[/^ziz/,'zil'],[/^zidan/,'zitan'],[/teub/,'teum'],[/niak/,'niag'],[/vagin/,'valin'],[/^plobam/,'plolam'],[/^lupin/,'lumin'],[/luigi/,'luiji'],[/pika/,'pila'],[/goku/,'gopu'],[/dora/,'dola']];
+function nmFix(n){let l=n.toLowerCase();NMFIX.forEach(([r,t])=>{l=l.replace(r,t)});return l.charAt(0).toUpperCase()+l.slice(1)}
+function nameOf(k){const s=special(k);if(s)return s.n;const g=decode(k);let n=nmFix(PRE[g.h]+CB[g.b]+VI[g.i]+CE[g.e]+VC2[g.c]);if(SPECIAL.some(x=>x.n===n))n+='-bis';return n}
 const fmt=n=>n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 function numOf(k){const s=special(k);if(s)return '#'+String(s.num).padStart(3,'0');return '#'+fmt(k+101)}
 const isMut=g=>MUT.h.includes(g.h)||MUT.b.includes(g.b)||MUT.i.includes(g.i)||MUT.e.includes(g.e)||MUT.c.includes(g.c);
