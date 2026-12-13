@@ -658,7 +658,7 @@ const t=(now-this.wobT)/1000;const w=t<0.9?Math.exp(-4*t)*Math.sin(t*26)*0.32:Ma
 // ================= scène =================
 const stageEl=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));stageEl.insertBefore(renderer.domElement,stageEl.firstChild);
-const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(35,1,0.1,400);
+const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(35,1,0.1,400);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{console.warn('main GL lost')}catch(_){}setTimeout(()=>{try{if(renderer.getContext().isContextLost()){const t=+(sessionStorage.getItem('glrl')||0);if(Date.now()-t>30000){sessionStorage.setItem('glrl',Date.now());try{save()}catch(_){}location.reload()}}}catch(_){}},1500)},false);
 scene.add(new THREE.AmbientLight(0xffffff,0.6));const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(6,12,10);scene.add(dl);const dl2=new THREE.DirectionalLight(0xbfc6ff,0.35);dl2.position.set(-6,-2,-6);scene.add(dl2);
 const shd=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0.18}));shd.rotation.x=-Math.PI/2;shd.position.y=-0.55;shd.scale.setScalar(6);scene.add(shd);
 const T=Math.tan(17.5*Math.PI/180);let camY=5,camD=30,tY=5,tD=30;
