@@ -664,7 +664,8 @@ const shd=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMater
 const T=Math.tan(17.5*Math.PI/180);let camY=5,camD=30,tY=5,tD=30;
 function frame(top,half){if(cur&&cur.bubR){top=Math.max(top,cur.bub.position.y+cur.bubR+0.5);half=Math.max(half,cur.bubR+1)}tY=top*0.44;tD=1.12*Math.max((top*0.5+2.5)/T,(half+2.5)/(T*cam.aspect))}
 function resize(){const w=stageEl.clientWidth,h=stageEl.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();if(cur&&mode=='view')frame(cur.top,cur.s.w+3)}
-addEventListener('resize',resize);
+addEventListener('resize',resize);try{new ResizeObserver(()=>{if(stageEl.clientWidth>0&&stageEl.clientHeight>0)resize()}).observe(stageEl)}catch(e){}
+setInterval(()=>{try{if(CAT||mode!='view'||document.body.classList.contains('fs')||document.body.classList.contains('intro')||banEl.classList.contains('on')||(typeof sg!='undefined'&&sg)||(typeof cel!='undefined'&&cel)||(J&&!J.mini)||(typeof dexov!='undefined'&&dexov.classList.contains('on'))||document.getElementById('fiche')&&document.getElementById('fiche').classList.contains('on'))return;if(S.sel==null||!S.found[S.sel])return;if(stageEl.clientHeight>0){const c=renderer.domElement;if(Math.abs(c.clientHeight-stageEl.clientHeight)>2||Math.abs(c.clientWidth-stageEl.clientWidth)>2)resize()}if(!cur||cur.k!==S.sel||!cur.root.parent||!cur.root.visible){showSel()}}catch(e){}},1200);
 const parts=[];
 function puff(color,pos,vel,life,grav,size){const m=new THREE.MeshLambertMaterial({color,transparent:true});const c=new THREE.Mesh(GEO,m);c.scale.setScalar(size||0.5);c.position.copy(pos);scene.add(c);parts.push({o:c,m,v:vel,t0:performance.now(),life,grav,spin:Math.random()*6})}
 const ZPAT=[[0,4],[1,4],[2,4],[3,4],[3,3],[2,2],[1,1],[0,0],[1,0],[2,0],[3,0]];
